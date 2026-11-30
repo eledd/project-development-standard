@@ -2,7 +2,7 @@
 
 一个通用 Agent Skill，统一承接开发流程和代码格式、命名、中文注释、日志、Java、文档及 Git 工作分支规范。先发现项目约束，再按任务读取对应参考文件，核查兼容性并报告真实验证结果；不包含特定业务协议、内部地址或凭据。
 
-当前版本 `2.6.0` 增加开发前后 HTML CR。开发前以需求文档或技术文档的最新正文核对影响，用户确认后开始编码。开发后复用相同验收场景，对照实际代码和验证结果。新功能仍从已核实的远端主干创建分支，同一需求续做时复用原分支。
+当前版本 `2.6.0` 增加开发前后 HTML CR。开发前以需求文档或技术文档的最新正文核对影响，用户确认后开始编码。开发后复用相同验收场景，对照实际代码和验证结果。新功能仍从已核实的远端主干创建分支，同一需求续做时复用原分支。保留分支名校验脚本与文档模板。
 
 发布仓库：`eledd/project-development-standard`。可安装目录为 `skills/project-development-standard/`。
 
@@ -11,10 +11,21 @@
 ```text
 project-development-standard/
 ├── README.md
+├── LICENSE
+├── CHANGELOG.md
 ├── skills/
 │   └── project-development-standard/
 │       ├── SKILL.md
+│       ├── LICENSE.txt
 │       ├── agents/openai.yaml
+│       ├── scripts/
+│       │   └── check_branch_name.py
+│       ├── assets/
+│       │   └── templates/
+│       │       ├── feature.md
+│       │       ├── api.md
+│       │       ├── design.md
+│       │       └── review.md
 │       └── references/
 │           ├── coding-standard.md
 │           ├── java-backend.md
@@ -111,11 +122,11 @@ $project-development-standard
 
 ## 版本维护
 
-版本以 Skill frontmatter 的 `metadata.version` 为准，当前分发版本为 `2.6.0`。实际发布状态以远端提交为准；消费者固定已核实的标签或提交，不在开发热路径联网拉取 Skill 最新版，升级需检查变更并重新验证项目接入。这与新功能前获取业务仓库最新主干是两项独立操作。
+版本以 Skill frontmatter 的 `metadata.version` 为准，当前分发版本为 `2.6.0`。各版本变更见 [CHANGELOG](CHANGELOG.md)。实际发布状态以远端提交为准；消费者固定已核实的标签或提交，不在开发热路径联网拉取 Skill 最新版，升级需检查变更并重新验证项目接入。这与新功能前获取业务仓库最新主干是两项独立操作。
 
 公共流程与规范只在本仓库维护。项目内的 Skill 是发布版本副本，项目专用约定留在该项目中；不要同时修改多个副本作为不同维护源。更新维护源不代表用户级安装、各项目副本和同事机器已同步。
 
-公开发布前核实版权、许可、脱敏与所在组织的发布要求；开源许可证由所有者确认。Git 初始化、提交、推送和全局安装分别按实际授权执行，不因目录已经整理就视为已经发布或安装。
+本仓库按 [LICENSE](LICENSE) 授权（默认 MIT，发布前由所有者确认是否调整持有人与许可证类型）。公开发布前仍需核实版权、脱敏与所在组织的发布要求；Git 初始化、提交、推送和全局安装分别按实际授权执行，不因目录已经整理就视为已经发布或安装。
 
 ## 本地验证
 
