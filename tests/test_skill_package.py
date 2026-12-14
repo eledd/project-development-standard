@@ -16,7 +16,7 @@ EXPECTED_FILES = {
     "references/documentation.md", "references/git-workflow.md",
     "references/code-security.md", "references/development-cr.md",
     "references/java-design-review.md", "references/java-rectification.md",
-    "references/logging.md", "references/release.md",
+    "references/logging.md", "references/logging-examples.md", "references/release.md",
     "team/team-policy.md", "scripts/check_branch_name.py", "scripts/check_changes.py",
     "assets/templates/feature.md", "assets/templates/api.md",
     "assets/templates/design.md", "assets/templates/review.md",

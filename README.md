@@ -2,7 +2,7 @@
 
 一个通用 Agent Skill，统一承接开发流程和代码格式、命名、中文注释、日志、Java、文档及 Git 工作分支规范。先发现项目约束，再按任务读取对应参考文件，核查兼容性并报告真实验证结果；不包含特定业务协议、内部地址或凭据。
 
-当前版本 `3.0.0` 在一个 Skill 中区分公共流程、[团队强制要求](skills/project-development-standard/team/team-policy.md)与项目例外。开发和评审可先看[团队日志速查](团队日志规范.md)。涉及[监控采集日志](skills/project-development-standard/references/logging.md#监控采集日志)时，平台规则团队共享，项目只维护自己的指标清单。
+当前版本 `3.0.1` 先读入口和[团队强制要求](skills/project-development-standard/team/team-policy.md)，再按任务、风险选章。开发和评审可先看[团队日志速查](团队日志规范.md)。涉及[监控采集日志](skills/project-development-standard/references/logging.md#监控采集日志)时，平台规则团队共享，项目只维护自己的指标清单。
 
 安装 Skill 不会启用 Git Hook 或 CI。自动检查见[项目接入示例](#git-hook-与-ci)，触发与执行效果见[场景验收](evals/scenarios.md)。
 
@@ -47,10 +47,12 @@ project-development-standard/
 │           ├── java-design-review.md
 │           ├── java-rectification.md
 │           ├── logging.md
+│           ├── logging-examples.md
 │           ├── release.md
 │           └── sensitive-chains.md
 └── tests/
     ├── test_checks.py
+    ├── test_rule_integrity.py
     └── test_skill_package.py
 ```
 
@@ -182,6 +184,16 @@ python3 -B -m unittest discover -s tests
 ```
 
 测试在临时安装目录中验证版本、引用、路径边界，并通过临时 Git 索引及只读提交比较核查脚本行为，不改用户级安装。发布前另查内部信息、凭据，按[场景验收](evals/scenarios.md)验证 Agent 行为。
+
+### 规则完整性
+
+只优化读取方式：同一上下文复用仍适用的证据，按任务选择完整章节，需要时再看示例。代码任务和代码评审不得省略基础规范，跨领域同时追加命中的专项。范围不确定时读全相关规范。检查不设置 Token 上限，不需要分词器。
+
+```bash
+python3 -B -m unittest discover -s tests -p test_rule_integrity.py
+```
+
+以 3.0.0 为规则基线，检查关键入口、Java 规则编号与等级、关键条款和模拟删改。规则变更先确认业务含义、适用范围和审批，再同步测试；不要只为通过而更新预期。静态检查不能证明语义等价或模型执行效果，仍需[场景验收](evals/scenarios.md)。
 
 ## 文档规范的参考资料
 
