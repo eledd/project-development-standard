@@ -2,7 +2,9 @@
 
 一个通用 Agent Skill，统一承接开发流程和代码格式、命名、中文注释、日志、Java、文档及 Git 工作分支规范。先发现项目约束，再按任务读取对应参考文件，核查兼容性并报告真实验证结果；不包含特定业务协议、内部地址或凭据。
 
-当前版本 `2.6.0` 增加开发前后 HTML CR。开发前以需求文档或技术文档的最新正文核对影响，用户确认后开始编码。开发后复用相同验收场景，对照实际代码和验证结果。新功能仍从已核实的远端主干创建分支，同一需求续做时复用原分支。保留分支名校验脚本与文档模板。
+当前版本 `2.7.0` 统一了[纯 Git 操作](skills/project-development-standard/references/git-workflow.md#纯-git-操作)的范围。只要求合并和推送已有提交时，核对差异、门禁和远端结果，按风险复用验证证据或补做定向检查。开发、部署和验收各按授权执行。
+
+普通开发按项目要求自检和回归。仅明确要求开发 CR 时启用[开发前后 HTML 对照](skills/project-development-standard/references/development-cr.md)，按流程确认影响、复核代码及交付离线分享版。
 
 发布仓库：`eledd/project-development-standard`。可安装目录为 `skills/project-development-standard/`。
 
@@ -27,11 +29,16 @@ project-development-standard/
 │       │       ├── design.md
 │       │       └── review.md
 │       └── references/
+│           ├── change-workflows.md
+│           ├── code-security.md
 │           ├── coding-standard.md
-│           ├── java-backend.md
+│           ├── development-cr.md
 │           ├── documentation.md
 │           ├── git-workflow.md
-│           ├── change-workflows.md
+│           ├── java-backend.md
+│           ├── java-design-review.md
+│           ├── java-rectification.md
+│           ├── release.md
 │           └── sensitive-chains.md
 └── tests/
     └── test_skill_package.py
@@ -54,7 +61,7 @@ project-development-standard/
 ```markdown
 ## 开发规范
 
-进行本项目的开发、修复、重构、评审或文档维护时，使用
+进行本项目的开发、修复、重构、评审、Git 交付或文档维护时，使用
 `project-development-standard`，按任务读取其公共规范。
 仅讨论或评审时不自动改代码；缺失或版本不符时明确说明。
 
@@ -78,6 +85,8 @@ project-development-standard/
 - 应选择：核查前后端联调契约，整理本次发布前的检查项。
 - 应选择：评审现有方案的兼容性风险，仅给出意见。
 - 应选择：按项目约定给本次缺陷修复命名并创建 Git 工作分支，先确认基线和同名分支。
+- “把已测的开发分支合入 pre 并推送”应核验来源提交、合并差异和远端目标。没有新增风险且证据适用时，到推送核验为止。
+- “合并有冲突，按新接口解决”应核查冲突取舍和受影响的调用方，在最终结果上复验相关场景。仅有编译成功记录不能证明接口行为正确。
 - 不应仅因关键词选择：解释什么是需求分析，或介绍通用架构概念。
 - 不应选择：撰写与代码项目无关的营销文案。
 
@@ -122,7 +131,7 @@ $project-development-standard
 
 ## 版本维护
 
-版本以 Skill frontmatter 的 `metadata.version` 为准，当前分发版本为 `2.6.0`。各版本变更见 [CHANGELOG](CHANGELOG.md)。实际发布状态以远端提交为准；消费者固定已核实的标签或提交，不在开发热路径联网拉取 Skill 最新版，升级需检查变更并重新验证项目接入。这与新功能前获取业务仓库最新主干是两项独立操作。
+版本以 Skill frontmatter 的 `metadata.version` 为准。各版本变更见 [CHANGELOG](CHANGELOG.md)。实际发布状态以远端提交为准。消费者固定已核实的标签或提交，升级时检查变更并重新验证项目接入。新功能开始前仍需获取业务仓库最新主干。
 
 公共流程与规范只在本仓库维护。项目内的 Skill 是发布版本副本，项目专用约定留在该项目中；不要同时修改多个副本作为不同维护源。更新维护源不代表用户级安装、各项目副本和同事机器已同步。
 
@@ -136,4 +145,8 @@ $project-development-standard
 python3 -B -m unittest discover -s tests -p test_skill_package.py
 ```
 
-它在临时安装目录中验证 Skill 自包含、参考文件完整及路径不逃逸，不改用户级 Skill 安装。发布前另需检查内部信息和凭据；包结构或格式验证不证明所有 Agent 均已真实使用，也不代替实际项目的行为评估。
+测试在临时安装目录中验证版本一致性、参考文件、章节链接和路径边界，不改用户级安装。发布前另需检查内部信息、凭据和实际任务的执行行为。
+
+## 文档规范的参考资料
+
+文档分类参考 [Diátaxis](https://diataxis.fr/) 和[渐进式采用建议](https://diataxis.fr/how-to-use-diataxis/)。目录和写作参考 [GitLab 目录与引用规范](https://docs.gitlab.com/development/documentation/site_architecture/folder_structure/)、[Docs as Code](https://www.writethedocs.org/guide/docs-as-code/) 和 [Google 开发文档写作指南](https://developers.google.com/style)。安装包可离线使用。

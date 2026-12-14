@@ -14,10 +14,20 @@ EXPECTED_FILES = {
     "references/change-workflows.md", "references/sensitive-chains.md",
     "references/coding-standard.md", "references/java-backend.md",
     "references/documentation.md", "references/git-workflow.md",
+    "references/code-security.md", "references/development-cr.md",
+    "references/java-design-review.md", "references/java-rectification.md",
+    "references/release.md",
     "scripts/check_branch_name.py",
     "assets/templates/feature.md", "assets/templates/api.md",
     "assets/templates/design.md", "assets/templates/review.md",
 }
+
+
+def section_anchors(document):
+    """识别包内普通 Markdown 标题，包括编号和中英文混排标题。"""
+    headings = re.findall(r"^#{1,6} (.+)$", document, re.MULTILINE)
+    return {re.sub(r"[^\w -]", "", heading.strip().lower()).replace(" ", "-")
+            for heading in headings}
 
 
 def reference_errors(root):
@@ -44,9 +54,8 @@ def reference_errors(root):
                 errors.append("引用缺失: " + target)
             elif resolved.suffix == ".md":
                 if url.fragment:
-                    headings = re.findall(r"^#{1,6} (.+)$",
-                                          resolved.read_text(encoding="utf-8"), re.MULTILINE)
-                    if unquote(url.fragment) not in headings:
+                    document = resolved.read_text(encoding="utf-8")
+                    if unquote(url.fragment) not in section_anchors(document):
                         errors.append("参考章节缺失: " + target)
                 pending.append(resolved)
     return visited, errors
@@ -66,6 +75,31 @@ class SkillPackageTest(unittest.TestCase):
                   if path.is_file()}
         self.assertEqual(actual, EXPECTED_FILES)
         self.assertEqual(reference_errors(self.root)[1], [])
+
+    def test_version_matches_readme_and_latest_changelog_entry(self):
+        repository = SOURCE.parents[1]
+        entry = (self.root / "SKILL.md").read_text(encoding="utf-8")
+        readme = (repository / "README.md").read_text(encoding="utf-8")
+        changelog = (repository / "CHANGELOG.md").read_text(encoding="utf-8")
+        versions = re.findall(r'^  version: "(\d+\.\d+\.\d+)"$', entry, re.MULTILINE)
+        self.assertEqual(len(versions), 1)
+        self.assertEqual(re.findall(r"当前版本 `([\d.]+)`", readme), versions)
+        self.assertEqual(re.findall(r"^## ([\d.]+)$", changelog, re.MULTILINE)[:1], versions)
+
+    def test_git_rule_is_linked_from_entrypoint_and_code_delivery(self):
+        # 入口和代码交付应指向同一规则，防止合并要求在两处独立演变。
+        target = self.root / "references/git-workflow.md"
+        for name in ("SKILL.md", "references/coding-standard.md"):
+            file = self.root / name
+            links = re.findall(r"\[[^]]*\]\(([^)\s]+)\)", file.read_text(encoding="utf-8"))
+            resolved = {(file.parent / url.path).resolve()
+                        for url in map(urlsplit, links) if unquote(url.fragment) == "纯-git-操作"}
+            self.assertEqual(resolved, {target}, name)
+
+    def test_numbered_and_mixed_case_sections_use_rendered_anchors(self):
+        with (self.root / "SKILL.md").open("a", encoding="utf-8") as file:
+            file.write("\n## 3. Git 发布\n\n[有效](#3-git-发布)\n[无效](#3-git-交付)\n")
+        self.assertEqual(reference_errors(self.root)[1], ["参考章节缺失: #3-git-交付"])
 
     def test_every_reference_is_discoverable_from_entrypoint(self):
         visited, errors = reference_errors(self.root)
