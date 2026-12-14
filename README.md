@@ -2,7 +2,9 @@
 
 一个通用 Agent Skill，统一承接开发流程和代码格式、命名、中文注释、日志、Java、文档及 Git 工作分支规范。先发现项目约束，再按任务读取对应参考文件，核查兼容性并报告真实验证结果；不包含特定业务协议、内部地址或凭据。
 
-当前版本 `2.7.0` 统一了[纯 Git 操作](skills/project-development-standard/references/git-workflow.md#纯-git-操作)的范围。只要求合并和推送已有提交时，核对差异、门禁和远端结果，按风险复用验证证据或补做定向检查。开发、部署和验收各按授权执行。
+当前版本 `2.8.0` 增加按需读取的[日志规范](skills/project-development-standard/references/logging.md)。开发和评审可先看[团队日志速查](团队日志规范.md)，安装包离线可用。涉及[监控采集日志](skills/project-development-standard/references/logging.md#监控采集日志)时，由项目在 `AGENTS.md` 中链接平台规则和指标清单。
+
+[纯 Git 操作](skills/project-development-standard/references/git-workflow.md#纯-git-操作)只要求合并和推送已有提交时，核对差异、门禁和远端结果，按风险复用验证证据或补做定向检查。开发、部署和验收各按授权执行。
 
 普通开发按项目要求自检和回归。仅明确要求开发 CR 时启用[开发前后 HTML 对照](skills/project-development-standard/references/development-cr.md)，按流程确认影响、复核代码及交付离线分享版。
 
@@ -15,6 +17,7 @@ project-development-standard/
 ├── README.md
 ├── LICENSE
 ├── CHANGELOG.md
+├── 团队日志规范.md
 ├── skills/
 │   └── project-development-standard/
 │       ├── SKILL.md
@@ -38,6 +41,7 @@ project-development-standard/
 │           ├── java-backend.md
 │           ├── java-design-review.md
 │           ├── java-rectification.md
+│           ├── logging.md
 │           ├── release.md
 │           └── sensitive-chains.md
 └── tests/

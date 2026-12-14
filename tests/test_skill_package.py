@@ -16,7 +16,7 @@ EXPECTED_FILES = {
     "references/documentation.md", "references/git-workflow.md",
     "references/code-security.md", "references/development-cr.md",
     "references/java-design-review.md", "references/java-rectification.md",
-    "references/release.md",
+    "references/logging.md", "references/release.md",
     "scripts/check_branch_name.py",
     "assets/templates/feature.md", "assets/templates/api.md",
     "assets/templates/design.md", "assets/templates/review.md",
@@ -85,6 +85,15 @@ class SkillPackageTest(unittest.TestCase):
         self.assertEqual(len(versions), 1)
         self.assertEqual(re.findall(r"当前版本 `([\d.]+)`", readme), versions)
         self.assertEqual(re.findall(r"^## ([\d.]+)$", changelog, re.MULTILINE)[:1], versions)
+
+    def test_logging_rules_share_one_reference(self):
+        target = self.root / "references/logging.md"
+        for name in ("SKILL.md", "references/coding-standard.md",
+                     "references/java-backend.md", "references/code-security.md"):
+            file = self.root / name
+            links = re.findall(r"\[[^]]*\]\(([^)\s]+)\)", file.read_text(encoding="utf-8"))
+            self.assertIn(target, {(file.parent / urlsplit(link).path).resolve()
+                                   for link in links}, name)
 
     def test_git_rule_is_linked_from_entrypoint_and_code_delivery(self):
         # 入口和代码交付应指向同一规则，防止合并要求在两处独立演变。

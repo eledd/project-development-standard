@@ -1,8 +1,8 @@
 ---
 name: project-development-standard
-description: 已有项目的需求方案、开发、修复、重构、测试、评审、Git 分支管理、合并、推送、交付和项目文档维护。含 Java 规范检查、分级整改与设计审查。代码解释和通用问答无需启动。
+description: 已有项目的需求方案、开发、修复、重构、测试、评审、Git 分支管理、合并、推送、交付和项目文档维护。含日志打印、监控采集与脱敏、Java 规范检查、分级整改与设计审查。代码解释和通用问答无需启动。
 metadata:
-  version: "2.7.0"
+  version: "2.8.0"
 ---
 
 # 项目开发流程
@@ -19,6 +19,7 @@ metadata:
 
 - **方案**。按[需求与方案](references/change-workflows.md#需求与方案任务)区分现状、建议和待确认项。
 - **开发、修复、重构、测试**。按[代码任务](references/change-workflows.md#代码任务)和[编码规范](references/coding-standard.md)实施、验证。只读代码评审按同一标准核查差异、影响和测试缺口，跳过实施步骤。
+- **日志**。新增、修改或评审日志、异常记录、脱敏和链路关联时，按[日志规范](references/logging.md)选读。涉及指标、采集、告警或改动已有日志时，先按[监控采集日志](references/logging.md#监控采集日志)核对消费者及项目规则。只查询运行日志时不启动整改。
 - **Java**。代码任务与评审按[后端规范](references/java-backend.md)适用章节自检，区分生产和测试。明确要求规范检查、整改或规范化才读[分级整改](references/java-rectification.md)，检查只报告。单独检查设计读[设计审查](references/java-design-review.md)，已覆盖的检查不重复。
 - **文档**。维护或评审时读[文档任务](references/change-workflows.md#文档任务)，按操作选读[文档规范](references/documentation.md)。仅查阅资料不启动维护流程。
 - **新建或复用开发分支**。独立开发首次编辑前及续做按[创建与复用](references/git-workflow.md#创建与复用)判定归属。涉及环境分支时按[提测与上线](references/git-workflow.md#提测与上线)核对对应阶段。
