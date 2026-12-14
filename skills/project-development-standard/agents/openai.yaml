@@ -1,6 +1,6 @@
 interface:
   display_name: "项目开发规范"
-  short_description: "统一需求与开发流程，按需执行代码格式、中文注释、Java 和文档规范，核查项目差异与验证结果"
-  default_prompt: "使用 $project-development-standard，读取适用的公共规范和项目差异，完成本次任务并报告实际验证结果。"
+  short_description: "按团队规则处理方案、开发、评审、日志、文档与 Git 交付，核实项目例外和验证结果"
+  default_prompt: "使用 $project-development-standard，按团队规范和已确认的项目例外完成本次任务，说明验证结果与缺口。"
 policy:
   allow_implicit_invocation: true

@@ -17,7 +17,7 @@ EXPECTED_FILES = {
     "references/code-security.md", "references/development-cr.md",
     "references/java-design-review.md", "references/java-rectification.md",
     "references/logging.md", "references/release.md",
-    "scripts/check_branch_name.py",
+    "team/team-policy.md", "scripts/check_branch_name.py", "scripts/check_changes.py",
     "assets/templates/feature.md", "assets/templates/api.md",
     "assets/templates/design.md", "assets/templates/review.md",
 }
@@ -120,7 +120,7 @@ class SkillPackageTest(unittest.TestCase):
     def test_each_bundled_standard_is_required_by_reference_graph(self):
         standards = sorted(
             name for name in EXPECTED_FILES
-            if name.startswith("references/") and name.endswith(".md")
+            if name.startswith(("references/", "team/")) and name.endswith(".md")
         )
         for name in standards:
             with self.subTest(standard=name):

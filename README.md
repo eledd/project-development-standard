@@ -2,7 +2,9 @@
 
 一个通用 Agent Skill，统一承接开发流程和代码格式、命名、中文注释、日志、Java、文档及 Git 工作分支规范。先发现项目约束，再按任务读取对应参考文件，核查兼容性并报告真实验证结果；不包含特定业务协议、内部地址或凭据。
 
-当前版本 `2.8.0` 增加按需读取的[日志规范](skills/project-development-standard/references/logging.md)。开发和评审可先看[团队日志速查](团队日志规范.md)，安装包离线可用。涉及[监控采集日志](skills/project-development-standard/references/logging.md#监控采集日志)时，由项目在 `AGENTS.md` 中链接平台规则和指标清单。
+当前版本 `3.0.0` 在一个 Skill 中区分公共流程、[团队强制要求](skills/project-development-standard/team/team-policy.md)与项目例外。开发和评审可先看[团队日志速查](团队日志规范.md)。涉及[监控采集日志](skills/project-development-standard/references/logging.md#监控采集日志)时，平台规则团队共享，项目只维护自己的指标清单。
+
+安装 Skill 不会启用 Git Hook 或 CI。自动检查见[项目接入示例](#git-hook-与-ci)，触发与执行效果见[场景验收](evals/scenarios.md)。
 
 [纯 Git 操作](skills/project-development-standard/references/git-workflow.md#纯-git-操作)只要求合并和推送已有提交时，核对差异、门禁和远端结果，按风险复用验证证据或补做定向检查。开发、部署和验收各按授权执行。
 
@@ -18,13 +20,16 @@ project-development-standard/
 ├── LICENSE
 ├── CHANGELOG.md
 ├── 团队日志规范.md
+├── evals/scenarios.md
 ├── skills/
 │   └── project-development-standard/
 │       ├── SKILL.md
 │       ├── LICENSE.txt
 │       ├── agents/openai.yaml
+│       ├── team/team-policy.md
 │       ├── scripts/
-│       │   └── check_branch_name.py
+│       │   ├── check_branch_name.py
+│       │   └── check_changes.py
 │       ├── assets/
 │       │   └── templates/
 │       │       ├── feature.md
@@ -45,6 +50,7 @@ project-development-standard/
 │           ├── release.md
 │           └── sensitive-chains.md
 └── tests/
+    ├── test_checks.py
     └── test_skill_package.py
 ```
 
@@ -52,11 +58,11 @@ project-development-standard/
 
 ## Skill 与项目规则的分工
 
-- Skill：维护公共开发流程与基础标准；编码任务读取编码规范，涉及 Java 时追加 Java 规范，文档任务读取文档规范，创建或选择工作分支时读取 Git 分支规范，敏感链路按需检查。不必为每份参考文件创建独立 Skill。
-- 项目规则：只补充技术栈、工具配置、明确的格式差异、业务协议、目录模板、构建限制和检查命令，不必复制本包的公共规范。
-- 团队强制执行：由项目钩子、CI 与代码评审承接，安装 Skill 本身不创建这些设施。
+- 公共流程：入口按任务选择规范，详细要求只在所属章节维护。
+- 团队规则：随包提供强制项和例外处理。内部发行方固定公共包提交，在私有分发目录补充团队平台规则，由内部版 `team/team-policy.md` 明确引用；校验后整体分发一个包，不把内部资料写回公开仓库，不依赖同名 Skill 自动合并。
+- 项目规则：只补充技术栈、服务差异、已批准的例外、业务契约、构建限制和检查命令。不要复制团队规范或引用个人绝对路径。
 
-项目没有专用规范时使用本包基础标准，保持存量风格；已有明确格式配置时沿用，避免无关迁移。授权、安全、兼容性和业务语义冲突先确认，不能简单按“项目优先”放宽限制。没有取得团队专用规则时报告缺口，不把本包宣称为团队全部标准。
+团队强制项不因工具默认值而降级。未规定的细节沿用项目配置；不能同时满足且没有已批准例外时，说明冲突，暂停受影响步骤。缺少内部细则时标明未核实范围。
 
 ## 项目最小接入
 
@@ -66,13 +72,39 @@ project-development-standard/
 ## 开发规范
 
 进行本项目的开发、修复、重构、评审、Git 交付或文档维护时，使用
-`project-development-standard`，按任务读取其公共规范。
+`project-development-standard` 团队版，按任务读取团队规范和本项目例外。
 仅讨论或评审时不自动改代码；缺失或版本不符时明确说明。
 
 本项目的技术栈、业务边界、检查命令和额外限制见本文件后续约定。
 ```
 
 上例需要按实际安装版本和项目要求完善，不会自动写入其他仓库。项目引用的业务规则仍必须对同事可访问，不能依赖维护者个人目录；本包不能代替未提供的内部协议或团队标准。
+
+## Git Hook 与 CI
+
+两端使用同一固定版本的 `scripts/` 目录（Python 3.8+ 和 Git）。示例中的 `CHECK_DIR` 代表已核实的脚本目录，由接入方提供，不假定 CI 已安装个人 Skill。优先复用项目已有检查，不重复运行同类规则。以下均为示例，不会自动安装。
+
+**本地提交**：先用 `git rev-parse --git-path hooks/pre-commit` 查实际路径，核对可执行位、现有脚本及其退出码。在一个克隆中经授权接入一次，之后普通提交自动触发；其他同事另行接入。下面只是默认告警片段，不要覆盖已有钩子或吞掉其他检查的失败：
+
+```sh
+if [ -n "${CHECK_DIR:-}" ] && [ -f "$CHECK_DIR/check_changes.py" ]; then
+    python3 -B "$CHECK_DIR/check_changes.py" --staged ||
+        printf '%s\n' '团队检查未完成，请核对 Python 和脚本' >&2
+else
+    printf '%s\n' '团队检查未接入或脚本缺失' >&2
+fi
+```
+
+**内部构建平台**：在开发分支推送或合并请求事件中增加独立步骤。由平台提供开发源分支短名、比较基线和候选提交的完整 SHA；合并请求可用目标与源的共同祖先作为基线。检查最终合并结果时改用原目标和合并候选，仍传开发源分支。浅克隆须确保两个提交对象都在，不能用分离 HEAD 或目标分支名冒充源分支。CI 从可信的固定版本读取脚本和策略，不运行待审代码提供的门禁脚本。
+
+```sh
+python3 -B "${CHECK_DIR:?}/check_changes.py" \
+  --ci "${BASE_SHA:?}" "${HEAD_SHA:?}" --branch "${SOURCE_BRANCH:?}" --strict
+```
+
+- 试运行先移除 `--strict`，并把步骤设为非阻断。默认违规或未完成会打印提示，参数错误或脚本无法启动仍可能非零退出。严格模式：0 通过、1 违规、2 检查未完成或参数错误。要禁止合并，还须平台将该步骤设为必需且失败不可忽略，并验证对应提交的检查状态。
+- 长期分支名称合法不表示可直接开发。额外保护分支用 `--protected 名称`，已确认的旧分支用 `--legacy 名称` 豁免命名，两者均可重复，保护优先。旧分支仍检查差异。自定义命名用项目检查器，不把所有分支列为豁免。仅凭分支名不能判定是否已授权合并。
+- 检查器只看分支和增量空白错误、冲突标记。文档、格式、测试等另接项目已有命令，区分实际执行与跳过；不在本地钩子自动构建。业务语义、注释准确性、兼容性和日志采集效果仍需评审和验证。
 
 ## 安装与使用
 
@@ -146,10 +178,10 @@ $project-development-standard
 发布前运行不联网的包验证：
 
 ```bash
-python3 -B -m unittest discover -s tests -p test_skill_package.py
+python3 -B -m unittest discover -s tests
 ```
 
-测试在临时安装目录中验证版本一致性、参考文件、章节链接和路径边界，不改用户级安装。发布前另需检查内部信息、凭据和实际任务的执行行为。
+测试在临时安装目录中验证版本、引用、路径边界，并通过临时 Git 索引及只读提交比较核查脚本行为，不改用户级安装。发布前另查内部信息、凭据，按[场景验收](evals/scenarios.md)验证 Agent 行为。
 
 ## 文档规范的参考资料
 

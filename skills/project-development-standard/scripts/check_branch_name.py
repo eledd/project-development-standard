@@ -14,6 +14,7 @@
     2  用法错误
 """
 
+from datetime import date
 import re
 import sys
 
@@ -25,7 +26,7 @@ LONG_LIVED_BRANCHES = {
 
 VALID_TYPES = {"feature", "fix", "hotfix"}
 
-# 无业务含义的修订后缀：独立成词时视为不合格。
+# 仅检查末尾的修订标记；主题内部可能是业务术语或协议版本。
 BANNED_TOKENS = {
     "new", "final", "v2", "v3", "wip", "tmp", "temp",
     "test", "test1", "test2", "fix1", "feature1",
@@ -52,31 +53,28 @@ def check(name):
 
     branch_type, rest = parts
     if branch_type not in VALID_TYPES:
-        errors.append(
-            "类型 %r 不在白名单，应为 feature / fix / hotfix" % branch_type
-        )
+        errors.append("类型不在白名单，应为 feature / fix / hotfix")
 
-    matched = re.match(r"^(\d{8})-(.+)$", rest)
+    matched = re.fullmatch(r"([0-9]{8})-(.+)", rest)
     if not matched:
         return False, ["缺少 8 位日期前缀：应为 <type>/<YYYYMMDD>-<topic>"], warnings
 
     date_str, topic = matched.group(1), matched.group(2)
-    month, day = int(date_str[4:6]), int(date_str[6:8])
-    if not (1 <= month <= 12 and 1 <= day <= 31):
+    try:
+        date(int(date_str[:4]), int(date_str[4:6]), int(date_str[6:8]))
+    except ValueError:
         errors.append("日期 %s 不合法（YYYYMMDD）" % date_str)
 
-    tokens = [t for t in topic.split("-") if t]
-    if not tokens:
+    tokens = topic.split("-")
+    if not all(tokens):
+        errors.append("topic 不得以连字符开头、结尾或使用连续连字符")
+    elif topic.isdigit() and len(topic) == 8:
         errors.append("topic 不能为空或只写日期，需描述具体业务目标")
     else:
-        for token in tokens:
-            if not TOPIC_TOKEN_RE.match(token):
-                errors.append(
-                    "topic 含非法字符 %r：仅小写字母、数字、单个连字符，"
-                    "不用中文/空格/下划线/大写混排" % token
-                )
-            elif token in BANNED_TOKENS:
-                errors.append("topic 含无业务含义的修订后缀 %r" % token)
+        if not all(TOPIC_TOKEN_RE.fullmatch(token) for token in tokens):
+            errors.append("topic 仅允许小写字母、数字和单个连字符")
+        if tokens[-1] in BANNED_TOKENS:
+            errors.append("topic 以无业务含义的修订后缀结尾")
 
     if not (2 <= len(tokens) <= 6):
         warnings.append(
