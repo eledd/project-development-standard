@@ -2,6 +2,11 @@
 
 本文件记录 `project-development-standard` 各发布版本的变更。版本号以 `skills/project-development-standard/SKILL.md` frontmatter 的 `metadata.version` 为准。
 
+## 3.2.0
+
+- 新建独立接口文档默认使用离线 HTML，提供流程导航、角色场景表、折叠示例、原文复制和内嵌 JSON 阅读视图。保留项目专用格式和既有文档。
+- 增加标准库校验脚本和回归用例，检查 JSON 格式、内嵌字符串及页内跳转。
+
 ## 3.1.0
 
 - 新增 HTTP 接口规范：团队新增静态路径段禁止横杠，多词默认小驼峰。存量接口和外部固定协议保留原契约。

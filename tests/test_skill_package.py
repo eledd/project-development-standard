@@ -19,6 +19,7 @@ EXPECTED_FILES = {
     "references/logging.md", "references/logging-examples.md", "references/release.md",
     "team/team-policy.md", "scripts/check_branch_name.py", "scripts/check_changes.py",
     "assets/templates/feature.md", "assets/templates/api.md",
+    "assets/templates/api.html", "scripts/check_api_html.py",
     "assets/templates/design.md", "assets/templates/review.md",
 }
 

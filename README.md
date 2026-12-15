@@ -2,7 +2,9 @@
 
 一个通用 Agent Skill，统一承接开发流程和代码格式、命名、中文注释、日志、Java、文档及 Git 工作分支规范。先发现项目约束，再按任务读取对应参考文件，核查兼容性并报告真实验证结果；不包含特定业务协议、内部地址或凭据。
 
-当前版本 `3.1.0` 先读入口和[团队强制要求](skills/project-development-standard/team/team-policy.md)，再按任务、风险选章。HTTP 接口从方案到验收遵循[接口路径与契约](skills/project-development-standard/references/coding-standard.md#http-接口路径与契约)。开发和评审可先看[团队日志速查](团队日志规范.md)。涉及[监控采集日志](skills/project-development-standard/references/logging.md#监控采集日志)时，平台规则团队共享，项目只维护自己的指标清单。
+当前版本 `3.2.0` 先读入口和[团队强制要求](skills/project-development-standard/team/team-policy.md)，再按任务、风险选章。HTTP 接口从方案到验收遵循[接口路径与契约](skills/project-development-standard/references/coding-standard.md#http-接口路径与契约)。开发和评审可先看[团队日志速查](团队日志规范.md)。涉及[监控采集日志](skills/project-development-standard/references/logging.md#监控采集日志)时，平台规则团队共享，项目只维护自己的指标清单。
+
+新建独立接口文档默认使用[离线 HTML 模板](skills/project-development-standard/assets/templates/api.html)，按角色和场景组织可复制的请求与响应。格式例外及校验命令见[接口文档交付](skills/project-development-standard/references/documentation.md#接口文档交付)。
 
 安装 Skill 不会启用 Git Hook 或 CI。自动检查见[项目接入示例](#git-hook-与-ci)，触发与执行效果见[场景验收](evals/scenarios.md)。
 
@@ -28,11 +30,13 @@ project-development-standard/
 │       ├── agents/openai.yaml
 │       ├── team/team-policy.md
 │       ├── scripts/
+│       │   ├── check_api_html.py
 │       │   ├── check_branch_name.py
 │       │   └── check_changes.py
 │       ├── assets/
 │       │   └── templates/
 │       │       ├── feature.md
+│       │       ├── api.html
 │       │       ├── api.md
 │       │       ├── design.md
 │       │       └── review.md
