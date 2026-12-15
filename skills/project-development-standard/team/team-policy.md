@@ -16,6 +16,7 @@
 | 任务 | 团队要求 |
 | --- | --- |
 | 开发与修复 | [方法长度、中文注释、兼容入口和限时验证](../references/coding-standard.md)。旧入口须核实无人使用、迁移完成并获批准后才能删除。 |
+| HTTP 接口 | [接口路径与契约](../references/coding-standard.md#http-接口路径与契约)。从方案到验收区分新增路径段与存量契约。 |
 | Java | [格式、模型字段、错误码和服务分层](../references/java-backend.md)。专项整改另核对修改权限。 |
 | 日志 | [日志采集契约](../references/logging.md#监控采集日志)。平台操作规则由团队内部共享，服务只维护本服务的打印点、指标清单和验证证据。 |
 | 文档 | 中文编写，遵循[目录、命名、模板与归档](../references/documentation.md)，历史资料不覆盖当前契约。 |

@@ -2,6 +2,11 @@
 
 本文件记录 `project-development-standard` 各发布版本的变更。版本号以 `skills/project-development-standard/SKILL.md` frontmatter 的 `metadata.version` 为准。
 
+## 3.1.0
+
+- 新增 HTTP 接口规范：团队新增静态路径段禁止横杠，多词默认小驼峰。存量接口和外部固定协议保留原契约。
+- 接口设计、开发、评审和文档共用同一规则，补充路由、方法、鉴权、出入参与兼容性验收。未更改 Git Hook 或 CI 检查范围。
+
 ## 3.0.1
 
 - 保留 3.0.0 团队规则和开发规范正文。基础要求必读，实施前按任务及风险追加专项，交付前根据最终差异复核。

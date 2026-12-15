@@ -36,6 +36,8 @@ def java_errors(text):
 CLAUSES = {
     "SKILL": {
         "团队入口": ("[团队规则](team/team-policy.md)", "必读“怎么判定”和“内部补充”"),
+        "接口必读": ("设计、开发、评审或编写接口文档时",
+                    "必读[接口路径与契约](references/coding-standard.md#http-接口路径与契约)"),
         "代码必读": ("必读[代码任务](references/change-workflows.md#代码任务)",
                     "完整[编码规范](references/coding-standard.md)"),
         "Java 必读": ("必读[后端规范](references/java-backend.md)", "注释", "单元测试", "兼容性与交付"),
@@ -57,6 +59,8 @@ CLAUSES = {
     },
     "references/coding-standard": {
         "方法长度": ("严格限制在 80 行以内", "获确认后再拆分"),
+        "接口命名": ("新路径【强制】", "新增静态路径段禁止使用横杠", "lowerCamelCase"),
+        "接口兼容": ("禁止仅为统一命名改写已发布路径", "文档如实记录实际路径"),
         "兼容入口": ("须确认无调用、完成迁移且获批后才清理", "证据或授权不足时保留原行为"),
         "存量回归": ("都必须补充存量回归测试", "相邻边界", "修复须能复现原问题并验证修复结果"),
         "测试限时": ("后台单元测试命令显式限时", "最长 60 秒", "超时记录为未完成"),
@@ -107,12 +111,23 @@ class RuleIntegrityTest(unittest.TestCase):
             ("references/java-backend", "模型注释", "R2.5【"),
             ("references/git-workflow", "远端基线", "fetch 获取远端最新主干"),
             ("references/coding-standard", "存量回归", "必须补充存量回归测试"),
+            ("references/coding-standard", "接口命名", "新增静态路径段禁止使用横杠"),
+            ("references/coding-standard", "接口兼容", "禁止仅为统一命名改写已发布路径"),
+            ("SKILL", "接口必读", "必读[接口路径与契约]"),
             ("SKILL", "安全必读", "必读[通则及命中项]"),
         ]:
             with self.subTest(rule=label):
                 text = self.documents[name]
                 altered = "\n".join(line for line in text.splitlines() if needle not in line)
                 self.assertIn(label, clause_errors(name, altered))
+
+    def test_api_naming_downgrade_is_detected_even_with_examples_present(self):
+        name = "references/coding-standard"
+        for before, after in [("新路径【强制】", "新路径【推荐】"),
+                              ("禁止使用横杠", "建议避免使用横杠")]:
+            with self.subTest(change=after):
+                altered = self.documents[name].replace(before, after)
+                self.assertIn("接口命名", clause_errors(name, altered))
 
     def test_downgrade_and_duplicate_are_detected_even_with_rule_ids_present(self):
         java = self.documents["references/java-backend"]
